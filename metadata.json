@@ -1,0 +1,8 @@
+{
+  "name": "ReclaimDesk — Lost & Found Portal",
+  "description": "Full-stack Node.js Lost & Found portal to post lost or found items with photo uploads, search items, manage ownership claims, and collect user ratings, comments, and feedback summaries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
