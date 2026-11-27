@@ -21,7 +21,31 @@ import type {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = Number(process.env.PORT) || 3000;
+function resolveServerPort(): number {
+  const portFlagIdx = process.argv.indexOf('--port');
+  if (portFlagIdx !== -1 && process.argv[portFlagIdx + 1]) {
+    const cliPort = Number(process.argv[portFlagIdx + 1]);
+    if (Number.isInteger(cliPort) && cliPort > 0) return cliPort;
+  }
+
+  if (process.env.DEFAULT_APP_PORT) {
+    const appPort = Number(process.env.DEFAULT_APP_PORT);
+    if (Number.isInteger(appPort) && appPort > 0) return appPort;
+  }
+
+  if (
+    process.env.NGINX_PORT &&
+    process.env.PORT &&
+    process.env.NGINX_PORT === process.env.PORT
+  ) {
+    return 3000;
+  }
+
+  const envPort = Number(process.env.PORT);
+  return Number.isInteger(envPort) && envPort > 0 ? envPort : 3000;
+}
+
+const PORT = resolveServerPort();
 let dataDir = path.resolve(__dirname, 'data');
 let dbFile = path.resolve(dataDir, 'portal-db.json');
 let uploadsDir = path.resolve(__dirname, 'uploads');
@@ -439,6 +463,10 @@ async function startServer(): Promise<void> {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '7mb' }));
+
+  app.get('/healthz', (_req: Request, res: Response) => {
+    res.status(200).json({ ok: true });
+  });
 
   // Serve validated uploaded images safely
   app.get('/uploads/:filename', (req: Request, res: Response) => {
